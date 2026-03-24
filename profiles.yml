@@ -1,0 +1,15 @@
+medtextil:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: /data/databases/medtextil.duckdb
+      schema: main
+      threads: 4
+      extensions:
+        - sqlite_scanner
+      settings:
+        sqlite_all_varchar: true
+      # Note: SQLite attachment is handled via on-run-start hook in dbt_project.yml
+      # to avoid a DuckDB v1.5.1 bug where sqlite_scanner breaks block-comment parsing
+      # in queries that follow the attachment.

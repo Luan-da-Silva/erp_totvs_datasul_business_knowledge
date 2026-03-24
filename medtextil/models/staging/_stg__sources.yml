@@ -1,0 +1,41 @@
+version: 2
+
+sources:
+  - name: erp
+    description: >
+      TOTVS/Datasul ERP source data for MEDTEXTIL IMPORTACAO.
+      Data is read from the SQLite file /app/databases/dtsulv5.sqlite via sqlite_scan()
+      views created in the DuckDB main schema on every dbt run-start.
+      All columns are VARCHAR due to sqlite_all_varchar=true session setting.
+    database: medtextil
+    schema: main
+    tables:
+      - name: erp_item
+        description: "Product/item master catalog. PK: it-codigo. Source SQLite table: item."
+        columns:
+          - name: it-codigo
+            description: "Primary key. Item code (6-digit numeric string by convention)."
+          - name: desc-item
+            description: "Full product description (up to 200 chars). Canonical field -- use instead of descricao-1."
+          - name: fm-codigo
+            description: "Family code. FK -> familia.fm-codigo."
+          - name: ge-codigo
+            description: "Inventory group code: 60=finished fabrics, 10=fibers/yarns, 80=misc, 91=fixed assets."
+          - name: class-fiscal
+            description: "NCM (Brazilian fiscal classification code)."
+          - name: cod-obsoleto
+            description: "Obsolescence flag. 4=inactive/obsolete."
+
+      - name: erp_familia
+        description: "Product family master. PK: fm-codigo. Source SQLite table: familia."
+        columns:
+          - name: fm-codigo
+            description: "Primary key. Family code."
+          - name: descricao
+            description: "Family description (e.g. CREPE, MALHA, ALFAIATARIA)."
+
+      - name: erp_class_item_ref
+        description: "Maps items to color/design references. Source SQLite table: class_item_ref."
+        columns:
+          - name: it_codigo
+            description: "FK -> item.it-codigo."

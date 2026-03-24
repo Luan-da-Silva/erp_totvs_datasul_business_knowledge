@@ -1,0 +1,53 @@
+version: 2
+
+models:
+  - name: stg_erp__item
+    description: >
+      Cleaned item (product) master from TOTVS/Datasul ERP.
+      One row per active item code. Excludes the blank ghost item.
+      All source columns were VARCHAR; types are preserved as-is for downstream casting.
+    columns:
+      - name: item_code
+        description: "Primary key. Item code string (convention: 6-digit numeric)."
+        data_tests:
+          - not_null
+          - unique
+      - name: item_description
+        description: "Full product description. Use this for all searches."
+        data_tests:
+          - not_null
+      - name: inventory_group_code
+        description: "ge-codigo: 60=finished fabrics, 10=fibers, 80=misc, 91=fixed assets, etc."
+        data_tests:
+          - not_null
+      - name: family_code
+        description: "fm-codigo: FK → stg_erp__familia.family_code."
+        data_tests:
+          - not_null
+
+  - name: stg_erp__familia
+    description: >
+      Cleaned product family master from TOTVS/Datasul ERP.
+      One row per family code. Defines textile category groupings.
+    columns:
+      - name: family_code
+        description: "Primary key."
+        data_tests:
+          - not_null
+          - unique
+      - name: family_description
+        description: "Family name (e.g. CREPE, MALHA, ALFAIATARIA, VOIL LISO)."
+        data_tests:
+          - not_null
+
+  - name: stg_erp__class_item_ref
+    description: >
+      Item-to-color-reference mapping. One row per item + color reference combination.
+      Only 187 distinct items are covered (CLEAN-014: 96.5% of fabric items have no color).
+    columns:
+      - name: item_code
+        description: "FK → stg_erp__item.item_code."
+        data_tests:
+          - not_null
+      - name: color_reference_code
+        description: "Color/reference code for the item."

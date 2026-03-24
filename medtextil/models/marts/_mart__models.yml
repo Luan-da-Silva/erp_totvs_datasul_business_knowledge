@@ -1,0 +1,124 @@
+version: 2
+
+models:
+  - name: mart_audit__data_quality_issues
+    description: >
+      Consolidated data quality issue registry for MEDTEXTIL item and family catalogs.
+      One row per item per issue. Covers all 15 CLEAN-xxx roadmap items.
+      Use this table to track remediation progress and report to stakeholders.
+      Grain: one row per (issue_id, item_code) combination.
+    columns:
+      - name: issue_id
+        description: "Cleaning roadmap item ID (CLEAN-001 through CLEAN-015)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['CLEAN-001','CLEAN-002','CLEAN-003','CLEAN-004','CLEAN-005',
+                         'CLEAN-006','CLEAN-007','CLEAN-008','CLEAN-009','CLEAN-010',
+                         'CLEAN-011','CLEAN-012','CLEAN-013','CLEAN-014','CLEAN-015']
+      - name: severity
+        description: "Issue severity: critical, warning, or info."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['critical', 'warning', 'info']
+      - name: item_code
+        description: "Affected item code."
+        data_tests:
+          - not_null
+      - name: item_description
+        description: "Full item description."
+        data_tests:
+          - not_null
+
+  - name: mart_catalog__items_clean
+    description: >
+      Cleaned item catalog for MEDTEXTIL. Excludes fixed assets (ge=91),
+      construction items (fm=89), food/beverage canteen items (ge=80/fm=760),
+      and 5-digit ghost codes (CLEAN-003). Remaining items are annotated with
+      quality flags for issues requiring human review (NCM, duplicates, family).
+      Grain: one row per item_code.
+    columns:
+      - name: item_code
+        description: "Primary key."
+        data_tests:
+          - not_null
+          - unique
+      - name: item_description
+        description: "Full product description."
+        data_tests:
+          - not_null
+      - name: family_code
+        description: "Product family code."
+        data_tests:
+          - not_null
+      - name: inventory_group_code
+        description: "Inventory group (ge-codigo)."
+        data_tests:
+          - not_null
+      - name: flag_ncm_conflict
+        description: "True if this item has an NCM conflict with another item of the same description."
+        data_tests:
+          - not_null
+      - name: flag_exact_duplicate
+        description: "True if another item has an identical description (desc-item)."
+        data_tests:
+          - not_null
+      - name: flag_wrong_family
+        description: "True if the item description does not contain the family name."
+        data_tests:
+          - not_null
+      - name: is_active
+        description: "True if cod-obsoleto != 4."
+        data_tests:
+          - not_null
+
+  - name: mart_catalog__families_clean
+    description: >
+      Annotated family catalog for MEDTEXTIL. Each family is marked with fragmentation
+      status (CLEAN-008), item counts, and the suggested canonical code for consolidation.
+      Grain: one row per family_code.
+    columns:
+      - name: family_code
+        description: "Primary key."
+        data_tests:
+          - not_null
+          - unique
+      - name: family_description
+        description: "Family name."
+        data_tests:
+          - not_null
+      - name: total_items
+        description: "Total items linked to this family."
+        data_tests:
+          - not_null
+      - name: flag_fragmented_family
+        description: "True if multiple family codes share the same description."
+        data_tests:
+          - not_null
+      - name: is_canonical
+        description: "True if this is the suggested canonical code (lowest code or unique)."
+        data_tests:
+          - not_null
+
+  - name: mart_audit__dq_summary
+    description: >
+      Executive summary of all 15 data quality issues. One row per CLEAN-xxx item.
+      Provides affected item counts, recommended actions, and execution order.
+      Grain: one row per issue_id.
+    columns:
+      - name: issue_id
+        description: "Primary key. CLEAN-001 through CLEAN-015."
+        data_tests:
+          - not_null
+          - unique
+      - name: affected_items
+        description: "Number of distinct item codes with this issue."
+        data_tests:
+          - not_null
+      - name: recommended_execution_order
+        description: "Order in which issues should be addressed (per SQL Agent recommendation)."
+        data_tests:
+          - not_null

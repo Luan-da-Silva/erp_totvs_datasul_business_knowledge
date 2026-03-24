@@ -1,0 +1,126 @@
+version: 2
+
+models:
+  - name: int_item__ncm_conflicts
+    description: "CLEAN-001: Items sharing the same description but with divergent NCM fiscal codes. Critical fiscal risk."
+    columns:
+      - name: item_code
+        description: "Item code."
+        data_tests:
+          - not_null
+      - name: issue_id
+        description: "CLEAN-001."
+        data_tests:
+          - not_null
+
+  - name: int_item__fixed_assets
+    description: "CLEAN-002: 33 items in ge=91 that are fixed assets misclassified as inventory."
+    columns:
+      - name: item_code
+        description: "Item code."
+        data_tests:
+          - not_null
+
+  - name: int_item__truncated_codes
+    description: "CLEAN-003: Items with 5-digit codes (truncated) creating ghost records alongside correct 6-digit codes."
+    columns:
+      - name: item_code
+        description: "Item code (may be 5 or 6 digits)."
+        data_tests:
+          - not_null
+
+  - name: int_item__exact_duplicates
+    description: "CLEAN-004: Items sharing the exact same desc-item text. 27 groups, 31 excess records."
+    columns:
+      - name: item_code
+        description: "Item code."
+        data_tests:
+          - not_null
+
+  - name: int_item__wrong_group
+    description: "CLEAN-005: Raw materials (fibers/yarns) incorrectly classified under ge=60 (finished fabrics)."
+    columns:
+      - name: item_code
+        description: "Item code."
+        data_tests:
+          - not_null
+
+  - name: int_item__canteen_items
+    description: "CLEAN-006: Food, beverage and canteen items in ge=80/fm=760. ~82 food/beverages to inactivate."
+    columns:
+      - name: item_code
+        description: "Item code."
+        data_tests:
+          - not_null
+
+  - name: int_item__construction_items
+    description: "CLEAN-007: 2 ceramic tile items (NCM 69089000) in the textile catalog. Family 89 (PISO PORCELANATO)."
+    columns:
+      - name: item_code
+        description: "Item code."
+        data_tests:
+          - not_null
+
+  - name: int_familia__fragmented
+    description: "CLEAN-008: 14 fabric types with multiple family codes sharing the same description. ~40 redundant codes."
+    columns:
+      - name: family_code
+        description: "Family code."
+        data_tests:
+          - not_null
+
+  - name: int_item__wrong_family
+    description: "CLEAN-009: ~1,950 fabric items whose description does not contain the family name. Potential misclassification."
+    columns:
+      - name: item_code
+        description: "Item code."
+        data_tests:
+          - not_null
+
+  - name: int_item__roman_series
+    description: "CLEAN-010: Product series (I/II/III Roman numerals) split across different families. ~50 items, 8 series."
+    columns:
+      - name: item_code
+        description: "Item code."
+        data_tests:
+          - not_null
+
+  - name: int_item__code_prefix_mismatch
+    description: "CLEAN-011: ~25 items in ge=60 whose 3-digit code prefix does not match their fm-codigo."
+    columns:
+      - name: item_code
+        description: "Item code."
+        data_tests:
+          - not_null
+
+  - name: int_item__cross_group_duplicates
+    description: "CLEAN-012: Items with identical descriptions in two different ge-codigo groups. ~6 confirmed cross-group duplicates."
+    columns:
+      - name: item_code
+        description: "Item code."
+        data_tests:
+          - not_null
+
+  - name: int_item__ge50_classification
+    description: "CLEAN-013: 792 items in ge=50 with ambiguous classification. Some are confirmed ge=60 duplicates."
+    columns:
+      - name: item_code
+        description: "Item code."
+        data_tests:
+          - not_null
+
+  - name: int_item__missing_color_ref
+    description: "CLEAN-014: 2,695 fabric items (96.5%) with no entries in class_item_ref color reference table."
+    columns:
+      - name: item_code
+        description: "Item code."
+        data_tests:
+          - not_null
+
+  - name: int_item__description_field_usage
+    description: "CLEAN-015: Items where descricao-1 is truncated vs desc-item. All queries must use desc-item."
+    columns:
+      - name: item_code
+        description: "Item code."
+        data_tests:
+          - not_null
